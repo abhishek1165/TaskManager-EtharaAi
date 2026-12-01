@@ -1,21 +1,17 @@
 import React from 'react';
 import { cn } from '../../utils/cn';
 
-export default function StatsCard({ title, value, icon: Icon, change, description, color = 'indigo', loading }) {
-  const colors = {
-    indigo:  { bg: 'bg-brand-500/10', text: 'text-brand-500',  icon: 'text-brand-500' },
-    green:   { bg: 'bg-green-500/10', text: 'text-green-500',  icon: 'text-green-500' },
-    yellow:  { bg: 'bg-yellow-500/10',text: 'text-yellow-500', icon: 'text-yellow-500' },
-    red:     { bg: 'bg-red-500/10',   text: 'text-red-500',    icon: 'text-red-500' },
-    purple:  { bg: 'bg-purple-500/10',text: 'text-purple-500', icon: 'text-purple-500' },
-    blue:    { bg: 'bg-blue-500/10',  text: 'text-blue-500',   icon: 'text-blue-500' },
+export default function StatsCard({ title, value, icon: Icon, change, description, color = 'blue', loading }) {
+  const ink = {
+    blue: 'bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200',
+    green: 'bg-[#daeee4] text-[#16654e] dark:bg-[#214838] dark:text-[#aff2ce]',
+    yellow: 'bg-[#fff0bc] text-[#775107] dark:bg-[#4e411f] dark:text-[#ffe3a0]',
+    red: 'bg-[#fbe3d9] text-[#9b402f] dark:bg-[#502e29] dark:text-[#ffc5ac]',
   };
-
-  const c = colors[color] || colors.indigo;
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-border bg-card p-5 space-y-3 animate-pulse">
+      <div className="bg-card p-5 space-y-3 animate-pulse">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-muted" />
           <div className="space-y-2">
@@ -28,15 +24,15 @@ export default function StatsCard({ title, value, icon: Icon, change, descriptio
   }
 
   return (
-    <div className="group rounded-xl border border-border bg-card p-5 hover:border-primary/50 hover:shadow-card-hover transition-all duration-300">
+    <div className="bg-card p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground font-medium">{title}</p>
-          <p className={cn('text-3xl font-bold mt-1.5', c.text)}>{value ?? 0}</p>
+          <p className="font-serif text-4xl mt-1.5 tracking-tight">{value ?? 0}</p>
           {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
         </div>
-        <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110', c.bg)}>
-          {Icon && <Icon size={22} className={c.icon} />}
+        <div className={cn('w-11 h-11 rounded-xl flex items-center justify-center ', ink[color])}>
+          {Icon && <Icon size={22} />}
         </div>
       </div>
       {change !== undefined && (

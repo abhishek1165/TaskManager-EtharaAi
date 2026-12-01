@@ -1,6 +1,8 @@
+import { avatarUrl } from '../../services/assetUrl';
+import WorkspaceSearch from './WorkspaceSearch';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Menu, Sun, Moon, Bell, Search, PanelLeft } from 'lucide-react';
+import { Menu, Sun, Moon, Bell, PanelLeft } from 'lucide-react';
 import { toggleSidebar, toggleMobileSidebar, toggleTheme } from '../../redux/slices/uiSlice';
 import { useNavigate } from 'react-router-dom';
 import { getInitials } from '../../utils/cn';
@@ -30,19 +32,7 @@ export default function Navbar() {
         <Menu size={18} />
       </button>
 
-      {/* Search bar */}
-      <div className="flex-1 max-w-md">
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search tasks, projects..."
-            className="w-full pl-9 pr-4 py-2 text-sm bg-background border border-border rounded-lg 
-                       focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary
-                       text-foreground placeholder:text-muted-foreground transition-all"
-          />
-        </div>
-      </div>
+      <WorkspaceSearch />
 
       <div className="flex items-center gap-2 ml-auto">
         {/* Theme toggle */}
@@ -55,12 +45,15 @@ export default function Navbar() {
 
         {/* Notifications */}
         <button
+          aria-label={`Notifications, ${unreadCount} unread`}
           onClick={() => navigate('/notifications')}
           className="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
         >
           <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full ring-2 ring-background" />
+            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-brand-700 px-1 text-center text-[10px] font-bold leading-4 text-white">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
           )}
         </button>
 
@@ -70,7 +63,7 @@ export default function Navbar() {
           className="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-semibold overflow-hidden ring-2 ring-transparent hover:ring-primary transition-all"
         >
           {user?.avatar ? (
-            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+            <img src={avatarUrl(user.avatar)} alt={user.name} className="w-full h-full object-cover" />
           ) : (
             <span>{getInitials(user?.name)}</span>
           )}

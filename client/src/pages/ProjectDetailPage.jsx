@@ -1,3 +1,4 @@
+import { avatarUrl } from '../services/assetUrl';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -235,7 +236,7 @@ export default function ProjectDetailPage() {
             return (
               <div key={u?._id} className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card">
                 <div className="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-white font-semibold overflow-hidden flex-shrink-0">
-                  {u?.avatar ? <img src={u.avatar} alt={u?.name} className="w-full h-full object-cover" /> : getInitials(u?.name)}
+                  {u?.avatar ? <img src={avatarUrl(u.avatar)} alt={u?.name} className="w-full h-full object-cover" /> : getInitials(u?.name)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">{u?.name}</p>

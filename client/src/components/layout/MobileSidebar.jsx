@@ -1,9 +1,10 @@
+import { avatarUrl } from '../../services/assetUrl';
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   LayoutDashboard, FolderKanban, CheckSquare, Users,
-  Bell, User, LogOut, X, Zap,
+  Bell, User, LogOut, X,
 } from 'lucide-react';
 import { logout } from '../../redux/slices/authSlice';
 import { closeMobileSidebar } from '../../redux/slices/uiSlice';
@@ -56,12 +57,10 @@ export default function MobileSidebar() {
       >
         <div className="flex items-center justify-between px-5 py-5 border-b border-[hsl(var(--sidebar-border))]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
-              <Zap size={18} className="text-white" />
-            </div>
+            <img src="/favicon.svg" alt="" width="32" height="32" />
             <span className="text-white font-bold text-lg">TaskFlow</span>
           </div>
-          <button onClick={close} className="text-slate-400 hover:text-white p-1 rounded">
+          <button onClick={close} className="text-brand-200 hover:text-white p-1 rounded">
             <X size={18} />
           </button>
         </div>
@@ -89,16 +88,16 @@ export default function MobileSidebar() {
           <div className="flex items-center gap-3 px-2">
             <div className="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-semibold overflow-hidden">
               {user?.avatar ? (
-                <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                <img src={avatarUrl(user.avatar)} alt={user.name} className="w-full h-full object-cover" />
               ) : (
                 <span>{getInitials(user?.name)}</span>
               )}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white text-sm font-medium truncate">{user?.name}</p>
-              <p className="text-slate-400 text-xs capitalize">{user?.role}</p>
+              <p className="text-brand-200 text-xs capitalize">{user?.role}</p>
             </div>
-            <button onClick={handleLogout} className="text-slate-400 hover:text-red-400 transition-colors">
+            <button onClick={handleLogout} className="text-brand-200 hover:text-red-400 transition-colors">
               <LogOut size={16} />
             </button>
           </div>

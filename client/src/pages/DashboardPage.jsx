@@ -1,238 +1,66 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import {
-  CheckSquare, Clock, AlertTriangle, Layers,
-  TrendingUp, FolderKanban, ArrowRight, Activity,
-} from 'lucide-react';
-import StatsCard from '../components/dashboard/StatsCard';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, CheckCircle2, Circle, Clock3 } from 'lucide-react';
 import { dashboardService } from '../services/dashboard.service';
-import { formatDate, timeAgo, getPriorityClass, getStatusClass, titleCase } from '../utils/cn';
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend,
-} from 'recharts';
-import { PriorityBadge, StatusBadge } from '../components/ui/Badge';
-import { TaskCardSkeleton } from '../components/ui/Skeleton';
-import EmptyState from '../components/ui/EmptyState';
-
-const PRIORITY_COLORS = { low: '#3b82f6', medium: '#f59e0b', high: '#f97316', critical: '#ef4444' };
+import { timeAgo, formatDate, titleCase } from '../utils/cn';
+import './DashboardPage.css';
 
 export default function DashboardPage() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
-
-  const [stats, setStats] = React.useState(null);
-  const [activity, setActivity] = React.useState([]);
-  const [overdue, setOverdue] = React.useState([]);
-  const [priorityStats, setPriorityStats] = React.useState([]);
-  const [loading, setLoading] = React.useState(true);
-
+  const [report, setReport] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        const [statsRes, actRes, overdueRes, priorityRes] = await Promise.all([
-          dashboardService.getStats(),
-          dashboardService.getActivity(8),
-          dashboardService.getOverdue(),
-          dashboardService.getPriorityStats(),
-        ]);
-        setStats(statsRes.data.data);
-        setActivity(actRes.data.data.recentTasks || []);
-        setOverdue(overdueRes.data.data.overdueTasks || []);
-        setPriorityStats(priorityRes.data.data.priorityStats || []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, []);
+    let mounted = true;
+    setFailed(false);
+    Promise.all([dashboardService.getStats(), dashboardService.getActivity(8), dashboardService.getOverdue(), dashboardService.getPriorityStats()])
+      .then(([summary, recent, late, priority]) => {
+        if (mounted) setReport({ tasks: summary.data.data.tasks, recent: recent.data.data.recentTasks, late: late.data.data.overdueTasks, priority: priority.data.data.priorityStats });
+      }).catch(() => { if (mounted) setFailed(true); });
+    return () => { mounted = false; };
+  }, [attempt]);
+  const today = new Date();
+  const tasks = report?.tasks;
+  const counts = tasks && [
+    ['To do', tasks.todo], ['In progress', tasks.inProgress],
+    ['In review', tasks.total - tasks.todo - tasks.inProgress - tasks.completed], ['Completed', tasks.completed],
+  ];
 
-  const taskStatusData = stats ? [
-    { name: 'Todo',        value: stats.tasks.todo,       fill: '#6366f1' },
-    { name: 'In Progress', value: stats.tasks.inProgress, fill: '#f59e0b' },
-    { name: 'Completed',   value: stats.tasks.completed,  fill: '#10b981' },
-    { name: 'Overdue',     value: stats.tasks.overdue,    fill: '#ef4444' },
-  ] : [];
-
-  return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+  return <div className="worklog">
+    <header className="log-title">
+      <div><p>{today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
+        <h1>Work journal</h1></div>
+      <Link to="/tasks">Open board <ArrowUpRight size={16}/></Link>
+    </header>
+    {failed ? <p role="alert">The journal couldn’t load. <button className="underline" onClick={() => setAttempt(attempt + 1)}>Try again</button></p>
+      : !report ? <p role="status">Loading your work…</p>
+      : <div className="log-columns">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, {user?.name?.split(' ')[0]} 👋
-          </h1>
-          <p className="text-muted-foreground mt-1">Here's what's happening with your team today.</p>
+          <section><h2>Latest task updates</h2>
+            {report.recent.length === 0 && <p className="log-note">Your first task will appear here.</p>}
+            {report.recent.map(task => {
+              const Icon = task.status === 'completed' ? CheckCircle2 : task.status === 'in-progress' ? Clock3 : Circle;
+              return <Link className="journal-entry" key={task._id} to={`/tasks/${task._id}`}>
+                <Icon size={17} aria-hidden="true" className={task.status === 'completed' ? 'complete-mark' : ''} />
+                <div><small>{task.project?.title || 'Task'}</small><h3>{task.title}</h3>
+                  <p>{titleCase(task.status)}<span> · </span>{task.assignedTo?.name || 'Unassigned'}</p></div>
+                <time dateTime={task.updatedAt}>{timeAgo(task.updatedAt)}</time>
+              </Link>;
+            })}
+          </section>
+          <section className="log-overdue"><h2>Past due <span>{tasks.overdue}</span></h2>
+            {report.late.length ? report.late.slice(0,5).map(task => <Link key={task._id} to={`/tasks/${task._id}`}><strong>{task.title}</strong><small>{formatDate(task.dueDate)}</small></Link>)
+              : <p className="log-note">No overdue tasks.</p>}
+          </section>
         </div>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard
-          title="Total Tasks"
-          value={stats?.tasks.total}
-          icon={Layers}
-          color="indigo"
-          loading={loading}
-        />
-        <StatsCard
-          title="Completed"
-          value={stats?.tasks.completed}
-          icon={CheckSquare}
-          color="green"
-          description={`${stats?.tasks.completionRate ?? 0}% completion rate`}
-          loading={loading}
-        />
-        <StatsCard
-          title="In Progress"
-          value={stats?.tasks.inProgress}
-          icon={Clock}
-          color="yellow"
-          loading={loading}
-        />
-        <StatsCard
-          title="Overdue"
-          value={stats?.tasks.overdue}
-          icon={AlertTriangle}
-          color="red"
-          loading={loading}
-        />
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Task Status Pie */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <h2 className="text-base font-semibold text-foreground mb-1">Task Distribution</h2>
-          <p className="text-sm text-muted-foreground mb-4">Status breakdown of all tasks</p>
-          {loading ? (
-            <div className="h-52 flex items-center justify-center">
-              <div className="w-32 h-32 rounded-full border-4 border-muted animate-pulse" />
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={taskStatusData} cx="50%" cy="50%" outerRadius={75} dataKey="value" label={({ name, value }) => value > 0 ? `${name}: ${value}` : ''} labelLine={false} fontSize={11}>
-                  {taskStatusData.map((entry, i) => (
-                    <Cell key={i} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(v, n) => [v, n]} />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-
-        {/* Priority Distribution Bar */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <h2 className="text-base font-semibold text-foreground mb-1">Priority Breakdown</h2>
-          <p className="text-sm text-muted-foreground mb-4">Tasks by priority level</p>
-          {loading ? (
-            <div className="h-52 bg-muted rounded-lg animate-pulse" />
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={priorityStats} barSize={32}>
-                <XAxis dataKey="_id" tick={{ fontSize: 12 }} tickFormatter={titleCase} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v, n) => [v, titleCase(n)]} />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                  {priorityStats.map((entry, i) => (
-                    <Cell key={i} fill={PRIORITY_COLORS[entry._id] || '#6366f1'} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Activity */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">Recent Activity</h2>
-              <p className="text-sm text-muted-foreground">Latest task updates</p>
-            </div>
-            <button onClick={() => navigate('/tasks')} className="text-sm text-primary hover:underline flex items-center gap-1">
-              View all <ArrowRight size={14} />
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {loading ? (
-              Array.from({ length: 4 }).map((_, i) => <TaskCardSkeleton key={i} />)
-            ) : activity.length === 0 ? (
-              <EmptyState icon={Activity} title="No recent activity" description="Tasks you update will appear here." />
-            ) : (
-              activity.map((task) => (
-                <div
-                  key={task._id}
-                  onClick={() => navigate(`/tasks/${task._id}`)}
-                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-brand-600/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <CheckSquare size={14} className="text-brand-500" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{task.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {task.project?.title} · {timeAgo(task.updatedAt)}
-                    </p>
-                  </div>
-                  <StatusBadge status={task.status} />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Overdue Tasks */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">Overdue Tasks</h2>
-              <p className="text-sm text-muted-foreground">Tasks past their due date</p>
-            </div>
-            <span className="px-2 py-1 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 text-xs font-bold">
-              {overdue.length} overdue
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {loading ? (
-              Array.from({ length: 4 }).map((_, i) => <TaskCardSkeleton key={i} />)
-            ) : overdue.length === 0 ? (
-              <EmptyState icon={CheckSquare} title="No overdue tasks! 🎉" description="All tasks are on schedule." />
-            ) : (
-              overdue.slice(0, 5).map((task) => (
-                <div
-                  key={task._id}
-                  onClick={() => navigate(`/tasks/${task._id}`)}
-                  className="flex items-start gap-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors group border border-red-200/50 dark:border-red-900/30"
-                >
-                  <div className="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <AlertTriangle size={14} className="text-red-500" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">{task.title}</p>
-                    <p className="text-xs text-red-500 mt-0.5">
-                      Due {formatDate(task.dueDate)} · {task.project?.title}
-                    </p>
-                  </div>
-                  <PriorityBadge priority={task.priority} />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+        <aside className="log-margin">
+          <h2>Task balance</h2>
+          <div className="log-ratio"><strong>{tasks.completed}</strong><span>/ {tasks.total}</span></div>
+          <p className="log-note">tasks complete · {tasks.completionRate}%</p>
+          <div className="completion-track" aria-hidden="true"><i style={{width: tasks.completionRate + '%'}} /></div>
+          <dl>{counts.map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          <h2>By priority</h2>
+          <dl>{['critical','high','medium','low'].map(priority => <div key={priority}><dt>{titleCase(priority)}</dt><dd>{report.priority.find(p => p._id === priority)?.count || 0}</dd></div>)}</dl>
+        </aside>
+      </div>}
+  </div>;
 }

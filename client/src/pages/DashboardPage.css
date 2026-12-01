@@ -1,0 +1,29 @@
+.worklog { max-width: 1280px; margin: auto; padding: 6px clamp(0px,1.3vw,24px) 40px; }
+.log-title { display:flex; align-items:end; justify-content:space-between; gap:16px; border-bottom:2px solid currentColor; padding-bottom:20px; margin-bottom:24px; }
+.log-title p,.journal-entry small,.journal-entry time,.log-overdue small { font-size:12px; color:hsl(var(--muted-foreground)); }
+.workspace-shell .log-title h1 { font:600 clamp(44px,5.7vw,84px)/1.04 'DM Sans',sans-serif; letter-spacing:-.075em; margin-top:7px; }
+.log-title a { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:13px; border-bottom:1px solid; padding-bottom:2px; }
+.log-columns { display:grid; grid-template-columns:minmax(0,2.6fr) minmax(155px,1fr); gap:clamp(22px,3vw,64px); }
+.worklog h2 { font-size:15px; font-weight:700; letter-spacing:-.02em; margin-bottom:8px; }
+.journal-entry { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:12px; align-items:start; padding:20px 0; border-top:1px solid hsl(var(--border)); }
+.journal-entry svg { margin-top:3px; color:hsl(var(--muted-foreground)); }
+.journal-entry .complete-mark { color:hsl(var(--primary)); }
+.journal-entry small { display:block; }
+.journal-entry h3 { font:normal clamp(20px,1.9vw,30px)/1.18 Georgia,serif; letter-spacing:-.035em; margin:4px 0 8px; overflow-wrap:anywhere; }
+.journal-entry:hover h3,.log-overdue a:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.journal-entry p,.log-note { font-size:13px; color:hsl(var(--muted-foreground)); }
+.journal-entry p span { padding-inline:3px; }
+.journal-entry time { text-align:right; max-width:11ch; }
+.log-overdue { margin-top:28px; border-top:2px solid currentColor; padding-top:12px; }
+.log-overdue h2 span { margin-left:6px; color:hsl(var(--muted-foreground)); font-variant-numeric:tabular-nums; }
+.log-overdue a,.log-margin dl div { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid hsl(var(--border)); font-size:13px; }
+.log-margin { border-left:1px solid hsl(var(--border)); padding-left:clamp(16px,2vw,34px); }
+.log-ratio { display:flex; gap:8px; align-items:baseline; font-variant-numeric:tabular-nums; }
+.log-ratio strong { font:normal 64px/1.05 Georgia,serif; }
+.log-ratio span { font-size:24px; color:hsl(var(--muted-foreground)); }
+.completion-track { height:7px; margin:14px 0; background:hsl(var(--border)); }
+.completion-track i { display:block; height:100%; background:hsl(var(--primary)); }
+.log-margin dl { margin-bottom:26px; }
+.log-margin dd { font-weight:700; font-variant-numeric:tabular-nums; }
+@media(max-width:1050px){ .journal-entry { grid-template-columns:18px minmax(0,1fr); } .journal-entry time { grid-column:2; max-width:none; text-align:left; margin-top:-7px; } }
+@media(max-width:680px){ .log-columns {grid-template-columns:1fr;} .log-margin {border-left:0;border-top:2px solid currentColor;padding:16px 0 0;} }

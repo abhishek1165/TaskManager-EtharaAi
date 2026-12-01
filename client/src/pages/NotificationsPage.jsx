@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Check, CheckCheck, Trash2 } from 'lucide-react';
@@ -25,11 +25,7 @@ const TYPE_ICONS = {
 export default function NotificationsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { list, unreadCount, loading } = useSelector((s) => s.notifications);
-
-  useEffect(() => {
-    dispatch(fetchNotifications({ limit: 50 }));
-  }, [dispatch]);
+  const { list, unreadCount, loading, error, pagination } = useSelector((s) => s.notifications);
 
   const handleClick = (notification) => {
     if (!notification.isRead) dispatch(markNotificationRead(notification._id));
@@ -43,7 +39,7 @@ export default function NotificationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+            {!error && pagination && (unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!')}
           </p>
         </div>
         {unreadCount > 0 && (
@@ -60,7 +56,15 @@ export default function NotificationsPage() {
 
       {/* Notification list */}
       <div className="rounded-xl border border-border bg-card overflow-hidden divide-y divide-border">
-        {loading && list.length === 0 ? (
+        {error && (
+          <div role="alert" className="flex items-center justify-between gap-3 p-4">
+            <span className="text-sm">Couldn’t refresh notifications. {error}</span>
+            <Button size="sm" variant="outline" disabled={loading} onClick={() => dispatch(fetchNotifications())}>
+              {loading ? 'Retrying…' : 'Try again'}
+            </Button>
+          </div>
+        )}
+        {!pagination && !error ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex gap-3 animate-pulse">
@@ -72,7 +76,7 @@ export default function NotificationsPage() {
               </div>
             ))}
           </div>
-        ) : list.length === 0 ? (
+        ) : !error && list.length === 0 ? (
           <EmptyState
             icon={Bell}
             title="No notifications"

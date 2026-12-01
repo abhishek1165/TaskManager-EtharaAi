@@ -1,3 +1,4 @@
+import { avatarUrl } from '../services/assetUrl';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -104,7 +105,7 @@ function KanbanCard({ task, index, onClick }) {
               {task.assignedTo ? (
                 <div className="w-6 h-6 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs overflow-hidden">
                   {task.assignedTo.avatar ? (
-                    <img src={task.assignedTo.avatar} alt="" className="w-full h-full object-cover" />
+                    <img src={avatarUrl(task.assignedTo.avatar)} alt="" className="w-full h-full object-cover" />
                   ) : (
                     getInitials(task.assignedTo.name)
                   )}

@@ -1,3 +1,4 @@
+const { inboxChanged } = require('./inboxEvents');
 const Notification = require('../models/Notification');
 
 /**
@@ -31,6 +32,7 @@ const sendNotification = async ({
       metadata,
     });
 
+    inboxChanged(recipientId);
     return notification;
   } catch (error) {
     // Notifications are non-critical — log but don't throw

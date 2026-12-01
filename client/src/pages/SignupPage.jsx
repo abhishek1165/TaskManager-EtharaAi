@@ -1,10 +1,11 @@
+import ProjectFolder from '../components/ProjectFolder';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Zap, ArrowRight, Check, X } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, Check, X } from 'lucide-react';
 import { registerUser, clearError } from '../redux/slices/authSlice';
 import Button from '../components/ui/Button';
 import { Input, Select } from '../components/ui/FormFields';
@@ -67,32 +68,13 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Left panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[hsl(var(--sidebar-bg))] to-brand-900 relative overflow-hidden items-center justify-center p-12">
-        <div className="absolute inset-0 opacity-20" style={{
-          backgroundImage: 'radial-gradient(circle at 25% 50%, #6366f1 0%, transparent 50%), radial-gradient(circle at 75% 50%, #8b5cf6 0%, transparent 50%)',
-        }} />
-        <div className="relative text-center">
-          <div className="w-20 h-20 rounded-3xl bg-brand-600 flex items-center justify-center mx-auto mb-6 shadow-glow">
-            <Zap size={40} className="text-white" />
-          </div>
-          <h2 className="text-4xl font-bold text-white mb-4">Join TaskFlow</h2>
-          <p className="text-slate-300 text-lg max-w-sm mx-auto">
-            Create your account and start managing your projects and team today.
-          </p>
-        </div>
-      </div>
-
-      {/* Form */}
+      <aside className="auth-project">
+        <Link to="/" className="auth-brand"><img src="/favicon.svg" alt="" />TaskFlow</Link>
+        <ProjectFolder />
+      </aside>
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
-          <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
-              <Zap size={18} className="text-white" />
-            </div>
-            <span className="font-bold text-xl gradient-text">TaskFlow</span>
-          </div>
-
+          <Link to="/" className="auth-brand mb-8 lg:hidden"><img src="/favicon.svg" alt="" />TaskFlow</Link>
           <h1 className="text-3xl font-bold text-foreground mb-2">Create account</h1>
           <p className="text-muted-foreground mb-8">
             Already have an account?{' '}

@@ -1,16 +1,37 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import Navbar from '../components/layout/Navbar';
 import MobileSidebar from '../components/layout/MobileSidebar';
-import { useSelector } from 'react-redux';
+import { subscribeToInbox } from '../services/notification.service';
+import { fetchNotifications } from '../redux/slices/notificationSlice';
+import { useDispatch, useSelector } from 'react-redux';
 import { cn } from '../utils/cn';
 
 export default function DashboardLayout() {
-  const { sidebarOpen, mobileSidebarOpen } = useSelector((s) => s.ui);
+  const dispatch = useDispatch();
+  const token = useSelector((s) => s.auth.token);
+  const { sidebarOpen } = useSelector((s) => s.ui);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) dispatch(fetchNotifications());
+    };
+    refresh();
+    const unsubscribe = subscribeToInbox(token, () => dispatch(fetchNotifications({ refresh: true })));
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      unsubscribe();
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [dispatch, token]);
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="workspace-shell flex h-screen bg-background overflow-hidden">
       {/* Desktop Sidebar */}
       <Sidebar />
 

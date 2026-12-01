@@ -9,6 +9,7 @@ const { verifyToken } = require('../middleware/auth.middleware');
 
 router.use(verifyToken);
 
+router.get('/stream', require('../utils/inboxEvents').watchInbox);
 router.get('/', getNotifications);
 router.put('/read-all', markAllAsRead);
 router.delete('/clear-all', deleteAllNotifications);

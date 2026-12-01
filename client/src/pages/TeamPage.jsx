@@ -1,3 +1,4 @@
+import { avatarUrl } from '../services/assetUrl';
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Users, Search, Shield, UserX, Mail } from 'lucide-react';
@@ -14,7 +15,7 @@ function MemberCard({ u, isMe }) {
     <div className="rounded-xl border border-border bg-card p-5 flex flex-col items-center text-center gap-3 hover:border-primary/40 hover:shadow-card-hover transition-all duration-300">
       <div className="w-14 h-14 rounded-full bg-brand-600 flex items-center justify-center text-white text-xl font-bold overflow-hidden ring-2 ring-border">
         {u.avatar && !u.avatar.includes('ui-avatars') ? (
-          <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+          <img src={avatarUrl(u.avatar)} alt={u.name} className="w-full h-full object-cover" />
         ) : (
           <span>{getInitials(u.name)}</span>
         )}
@@ -141,7 +142,7 @@ export default function TeamPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-semibold overflow-hidden flex-shrink-0">
                           {u.avatar && !u.avatar.includes('ui-avatars') ? (
-                            <img src={u.avatar} alt={u.name} className="w-full h-full object-cover" />
+                            <img src={avatarUrl(u.avatar)} alt={u.name} className="w-full h-full object-cover" />
                           ) : (
                             getInitials(u.name)
                           )}

@@ -1,7 +1,8 @@
+import { titleSearchParams } from './titleSearchParams';
 import api from './api';
 
 export const projectService = {
-  getAll: (params) => api.get('/projects', { params }),
+  getAll: (params) => api.get('/projects', { params: titleSearchParams(params) }),
   getById: (id) => api.get(`/projects/${id}`),
   create: (data) => api.post('/projects', data),
   update: (id, data) => api.put(`/projects/${id}`, data),

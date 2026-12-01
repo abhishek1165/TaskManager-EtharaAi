@@ -1,3 +1,4 @@
+import { avatarUrl } from '../services/assetUrl';
 import React, { useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -105,7 +106,7 @@ export default function ProfilePage() {
   };
 
   const strength = getStrength(newPasswordValue);
-  const avatarSrc = avatarPreview || user?.avatar;
+  const avatarSrc = avatarPreview || avatarUrl(user?.avatar);
 
   return (
     <div className="max-w-2xl mx-auto space-y-8">
